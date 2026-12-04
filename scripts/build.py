@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+from html import escape
 import re
 import shutil
 import sys
@@ -203,6 +204,70 @@ def ontario_records():
     return rows
 
 
+REGIONS = {"BC":"British Columbia", "NB":"New Brunswick", "NL":"Newfoundland and Labrador",
+           "NU":"Nunavut", "PE":"Prince Edward Island", "QC":"Quebec"}
+
+def regional_records():
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("pacific", ROOT/"scripts/pacific.py")
+    pacific = module_from_spec(spec)
+    spec.loader.exec_module(pacific)
+    with (ROOT/"scripts/regional.csv").open(encoding="utf-8-sig", newline="") as stream:
+        sites = [*pacific.sites(), *csv.DictReader(stream)]
+    rows = []
+    for site in sites:
+        region, name, when = site["region"], site["name"], site["date"]
+        place = site["place"]+", "+REGIONS[region]
+        event, source = site["event"], site["source"]
+        if not name or not event or not site["note"] or not source.startswith("https://"):
+            raise ValueError("Incomplete regional source")
+        if not re.fullmatch(r"[0-9]{4}(-[0-9]{2}){0,2}", when):
+            raise ValueError("Unexpected regional date")
+        date.fromisoformat(when+"-01"*(2-when.count("-")))
+        point = None
+        if site["lon"] or site["lat"]:
+            point = [float(site["lon"]), float(site["lat"])]
+            if not (-141 <= point[0] <= -42 and 40 <= point[1] <= 84):
+                raise ValueError("Unexpected regional position")
+        details = {"Historical note":site["note"],"Source reviewed":"2026-12-04"}
+        if region=="BC":
+            details["Coast"]="Pacific Rim, between Bamfield and Port Renfrew"
+        slug = re.sub("[^a-z0-9]+","-",index_text([name])).strip("-")
+        rows.append(dict(id=region.lower()+"-"+slug,name=name,date=when,year=int(when[:4]),
+                         event=event,place=place,point=point,details=details,mapId=None,region=region,
+                         source=source,search=index_text([name,when,event,place,*details.values()])))
+    if len({r["id"] for r in rows}) != len(rows) or set(REGIONS)!={r["region"] for r in rows}:
+        raise ValueError("Missing region or duplicate regional ID")
+    return rows
+
+
+def region_guide(out, records):
+    parts = []
+    for region, label in REGIONS.items():
+        entries = sorted((r for r in records if r["region"]==region),key=lambda r:r["date"])
+        parts.append(f'<h2><a href="../?region={region}#explore">{label}</a></h2>')
+        for r in entries:
+            parts.append(f'<article><h3><a href="../?region={region}#wreck={r["id"]}">{escape(r["name"])}</a> · {r["date"]}</h3>'
+                         f'<p>{escape(r["event"])} · {escape(r["place"])}</p>'
+                         f'<p>{escape(r["details"]["Historical note"])} <a href="{escape(r["source"])}">Historical source</a></p></article>')
+    directory = out/"regions"
+    directory.mkdir(exist_ok=True)
+    (directory/"index.html").write_text(f"""<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canadian shipwreck stories by province and territory · CoolCode</title>
+<meta name="description" content="Trace shipwrecks from Vancouver Island to Red Bay and the Arctic. Browse dates, coastal communities and original heritage records.">
+<link rel="canonical" href="https://coolcode.ca/shipwrecks/regions/"><link rel="stylesheet" href="../style.css"></head>
+<body><main class="wrap regional-guide">
+<nav><a href="/">CoolCode</a> / <a href="../">Shipwreck Explorer</a></nav>
+<h1 style="font-size:clamp(2rem,6vw,3rem)">Canadian shipwreck stories</h1>
+<p>By Jeffrey Dyer · Sources reviewed December 4, 2026</p>
+<p>These selected records complement the <a href="../?region=NS#explore">Nova Scotia archive</a> and <a href="../?region=ON#explore">Tobermory collection</a>.
+Dates describe the event listed. Some vessels were identified only tentatively. Coverage varies too much to compare wreck rates.</p>
+<p>The British Columbia map uses rough areas estimated from symbols in the 2025 Parks Canada West Coast Trail guide. Other entries here have no plotted position. Use these references for historical reading only.</p>
+{''.join(parts)}<p><a href="../">Search all collections</a></p></main></body></html>""",encoding="utf8")
+    (out/"sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://coolcode.ca/shipwrecks/</loc></url><url><loc>https://coolcode.ca/shipwrecks/regions/</loc></url></urlset>',encoding="utf8")
+
+
 def timestamp(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat() if isinstance(value, (int, float)) and value > 0 else None
 
@@ -223,9 +288,12 @@ def build(out, inputs):
     ontario = ontario_records()
     rows.extend(ontario)
     mapped += len(ontario)
+    regional = regional_records()
+    rows.extend(regional)
+    mapped += sum(r["point"] is not None for r in regional)
     snapshot = {
         "meta": {
-            "source": PORTAL, "csv": CSV_URL, "map": MAP_VIEW, "mapItem": MAP_ITEM,
+            "regions":REGIONS, "source": PORTAL, "csv": CSV_URL, "map": MAP_VIEW, "mapItem": MAP_ITEM,
             "mapService": ARCGIS, "licence": LICENSE,
             "sourceUpdated": timestamp(metadata.get("rowsUpdatedAt")),
             "metadataUpdated": timestamp(metadata.get("viewLastModified")),
@@ -239,6 +307,7 @@ def build(out, inputs):
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "web", out, dirs_exist_ok=True)
     (out / "data").mkdir(exist_ok=True)
+    region_guide(out, regional)
     payload = out / "data" / "wrecks.json"
     staging = payload.with_suffix(".tmp")
     staging.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -246,8 +315,9 @@ def build(out, inputs):
     nearby = {
         "meta": snapshot["meta"],
         "rows": [{field: row[field] for field in ("id", "name", "date", "place", "point", "mapId")}
-                 for row in rows if row["point"] is not None],
+                 for row in rows if row["point"] is not None and row["region"] in ("NS","ON")],
     }
+    nearby["meta"] = {**snapshot["meta"], "atlasMapped":mapped, "mapped":len(nearby["rows"])}
     staging.write_text(json.dumps(nearby, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     staging.replace(out / "data" / "nearby.json")
     print(f"Built {len(rows):,} records; {mapped:,} plotted. Data file: {payload.stat().st_size:,} bytes.")

@@ -130,3 +130,9 @@ dialog::backdrop { background: #14241cbd; }
 
 .nearby-entry { display: inline-block; margin-top: .65rem; color: var(--lime); font-size: .82rem; }
 .top nav { flex-wrap: wrap; }
+
+.regional-guide{max-width:48rem;padding:2rem 0;overflow-wrap:anywhere}
+.regional-guide h2{margin:2rem 0 .5rem}
+.regional-guide article{margin:1rem 0;padding:1rem;border-left:3px solid var(--green);background:var(--panel)}
+.regional-guide article p{margin-top:.45rem}
+#region-note{margin:.75rem 0}

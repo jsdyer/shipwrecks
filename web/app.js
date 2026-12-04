@@ -103,6 +103,21 @@ function inEra(row, era) {
   return row.year && row.year >= ERAS[era][0] && row.year <= ERAS[era][1];
 }
 
+function showRegion(region){
+  const url=new URL(location.href);
+  if(region)url.searchParams.set("region",region);
+  else url.searchParams.delete("region");
+  history.replaceState(history.state,"",url);
+  const unplotted=Boolean(region)&&!rows.some(r=>r.region===region&&r.point);
+  document.querySelector(".map-panel").hidden=unplotted;
+  if(unplotted)$("map-filter").checked=false;
+  $("region-note").textContent=unplotted
+    ? "Selected historical accounts. These records have no verified map positions. Open a vessel for its source."
+    : region==="BC" ? "West Coast Trail symbols indicate broad areas. Positions can differ by kilometres. Use the original map for historical context."
+    : region ? "" : "The map opens on Nova Scotia. Choose Ontario or British Columbia to move west. Collections vary in scope and cannot be compared as wreck rates.";
+  map.reset(region);
+}
+
 function update(resetPage = false) {
   if (!meta) return;
   if (resetPage) page = 1;
@@ -221,7 +236,7 @@ function renderRows() {
 
 function resetFilters() {
   $("filters").reset();
-  map.reset();
+  showRegion("");
   $("map-filter").checked = false;
   period = null;
   update(true);
@@ -257,7 +272,7 @@ function openRecord(row, writeHash = true) {
       $("map").focus({ preventScroll: true });
     }));
   }
-  if (row.point) {
+  if (row.point && ["NS","ON"].includes(row.region)) {
     const [lon, lat] = row.point;
     const search = new URLSearchParams({ nearLat: lat, nearLon: lon, nearKm: 25 });
     const nearby = link("Find nearby wrecks and historic places ↗", `../forgottenplaces/?${search}#nearby`);
@@ -269,6 +284,8 @@ function openRecord(row, writeHash = true) {
   }
   if (row.region === "ON") {
     list.append(link("Parks Canada vessel history ↗", row.source), link("Published site coordinates · guide PDF ↗", meta.ontarioGuide));
+  } else if (row.source) {
+    list.append(link(row.region==="BC"?"Parks Canada trail map · PDF ↗":"Open historical source ↗",row.source));
   } else {
     list.append(link("View official CSV row as JSON ↗", rawRecordURL(row)));
   }
@@ -277,6 +294,7 @@ function openRecord(row, writeHash = true) {
   share.setAttribute("role", "status");
   list.append(button("Copy record link", async () => {
     const url = new URL(window.location.href);
+    url.searchParams.set("region",row.region);
     url.hash = `wreck=${row.id}`;
     try {
       await navigator.clipboard.writeText(url.href);
@@ -285,7 +303,7 @@ function openRecord(row, writeHash = true) {
       share.textContent = url.href;
     }
   }));
-  const note = row.region === "ON" ? "Map position is the approximate site from the Parks Canada 2024 guide. It can mark a relocated vessel or a mooring." : row.point ? "The position on the map is approximate." : "No position from the official layer is plotted for this record.";
+  const note = row.region==="BC" ? "General area estimated from a Parks Canada map symbol and rounded to 0.01°. The symbol can be kilometres from the site. Excluded from nearby distance searches." : row.region === "ON" ? "Map position is the approximate site from the Parks Canada 2024 guide. It can mark a relocated vessel or a mooring." : row.point ? "The position on the map is approximate." : "This record has no verified position on the map.";
   $("record-body").replaceChildren(summary, ...(fields.children.length ? [fields] : []), element("p", note), list, share);
   currentRecord = row.id;
   if (writeHash) history.replaceState(null, "", `#wreck=${row.id}`);
@@ -308,7 +326,7 @@ $("filters").addEventListener("submit", event => event.preventDefault());
 $("query").addEventListener("input", () => update(true));
 for (const id of ["event", "era", "sort", "map-filter", "region"]) $(id).addEventListener("change", () => {
   if (id === "era" || id === "region") period = null;
-  if (id === "region") { $("event").value = ""; map.reset($("region").value); }
+  if (id === "region") { $("event").value = ""; showRegion($("region").value); }
   update(true);
 });
 $("clear").addEventListener("click", resetFilters);
@@ -325,7 +343,7 @@ $("next").addEventListener("click", () => { page++; renderRows(); $("results-hea
 for (const seed of document.querySelectorAll("[data-search]")) {
   seed.addEventListener("click", () => {
     resetFilters();
-    if (seed.dataset.region) { $("region").value=seed.dataset.region; map.reset(seed.dataset.region); }
+    if (seed.dataset.region) { $("region").value=seed.dataset.region; showRegion(seed.dataset.region); }
     $("query").value = seed.dataset.search;
     $("query").scrollIntoView({ block: "center" });
     update(true);
@@ -340,6 +358,12 @@ async function start() {
     }
     meta = snapshot.meta;
     rows = snapshot.rows.map(row => ({ ...row, nameKey: plain(row.name) }));
+    for(const [code,label] of Object.entries(meta.regions||{})){
+      $("region").append(new Option(label+" · selected records",code));
+    }
+    const requested=new URLSearchParams(location.search).get("region");
+    if(rows.some(r=>r.region===requested))$("region").value=requested;
+    showRegion($("region").value);
     byId = new Map(rows.map(row => [row.id, row]));
     const years = rows.map(row => row.year).filter(Boolean);
     const earliest = years.length ? Math.min(...years) : 1500;
@@ -373,7 +397,7 @@ async function start() {
   }
 }
 
-Promise.all([getJson("./shoreline.json"),getJson("./huron-land.json")]).then(([coast,huron]) => map.landShape(coast,huron)).catch(() => {
+Promise.all([getJson("./shoreline.json"),getJson("./huron-land.json"),getJson("./pacific-land.json")]).then(([coast,huron,west]) => map.landShape([...coast,...west],huron)).catch(() => {
   $("map").insertAdjacentElement("afterend", element("p", "Coastline unavailable. Wreck positions can still appear on the grid.", "map-note"));
 });
 start();

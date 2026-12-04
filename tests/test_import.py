@@ -36,6 +36,17 @@ class ImportTests(unittest.TestCase):
         self.assertEqual((rows[2]['year'], rows[2]['date'], rows[2]['point']), (1890, '1890', None))
         self.assertEqual((rows[3]['year'], rows[3]['date']), (None, ''))
 
+    def test_regional_sources_keep_estimates_separate_from_unlocated_records(self):
+        rows = build.regional_records()
+        by_name = {row["name"]: row for row in rows}
+        valencia = by_name["Valencia"]
+        self.assertEqual(valencia["date"], "1906-01")
+        self.assertAlmostEqual(valencia["point"][0], -125, delta=.03)
+        self.assertAlmostEqual(valencia["point"][1], 48.71, delta=.03)
+        self.assertIsNone(by_name["Marco Polo"]["point"])
+        self.assertIn("abandonment", by_name["HMS Terror"]["event"])
+        self.assertTrue(all(row["source"].startswith("https://") for row in rows))
+
     def test_truncated_export_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'export appears incomplete'):
             build.import_records(self.raw, {})

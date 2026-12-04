@@ -1,6 +1,7 @@
 const HOME = [-62.6, 44.8];
 const LON_SCALE = .71;
 const LABELS = [
+  ["BAMFIELD", -125.138,48.834], ["PORT RENFREW",-124.425,48.554], ["VANCOUVER ISLAND",-124.78,48.76],
   ["TOBERMORY", -81.661, 45.249], ["GEORGIAN BAY", -81.53, 45.307],
   ["LAKE HURON", -81.78, 45.25], ["COVE ISLAND", -81.729, 45.324],
   ["NOVA SCOTIA", -63.3, 45.14], ["NEW BRUNSWICK", -66.45, 46.25],
@@ -119,7 +120,7 @@ export class WreckMap {
 
   pan(dx, dy, notify = true) {
     if (!this.ctx) return;
-    this.centre[0] = Math.max(-84, Math.min(-45, this.centre[0] - dx / (this.scale * LON_SCALE)));
+    this.centre[0] = Math.max(-131, Math.min(-45, this.centre[0] - dx / (this.scale * LON_SCALE)));
     this.centre[1] = Math.max(38, Math.min(56, this.centre[1] + dy / this.scale));
     this.drawSoon();
     if (notify) this.onMove();
@@ -135,8 +136,8 @@ export class WreckMap {
 
   reset(region = "") {
     if (!this.ctx) return;
-    this.centre = region === "ON" ? [-81.661,45.275] : [...HOME];
-    this.zoom = region === "ON" ? 45 : 1;
+    this.centre = region === "BC" ? [-124.875,48.67] : region === "ON" ? [-81.661,45.275] : [...HOME];
+    this.zoom = region === "BC" ? 11 : region === "ON" ? 45 : 1;
     this.updateScale();
     this.drawSoon();
     this.onMove();
@@ -145,7 +146,7 @@ export class WreckMap {
   focus(point) {
     if (!this.ctx || !point) return;
     this.centre = [...point];
-    this.zoom = point[0] < -80 ? 85 : 3;
+    this.zoom = point[0] < -120 ? 17 : point[0] < -80 ? 85 : 3;
     this.updateScale();
     this.drawSoon();
     this.onMove();
@@ -198,8 +199,9 @@ export class WreckMap {
     }
     ctx.beginPath();
     const step = this.zoom < .85 ? 2 : this.zoom > 20 ? .05 : this.zoom > 4 ? .25 : 1;
-    for (let i = -84; i <= -42; i += step) { ctx.moveTo(i, 36); ctx.lineTo(i, 58); }
-    for (let i = 36; i <= 58; i += step) { ctx.moveTo(-84, i); ctx.lineTo(-42, i); }
+    const west=this.centre[0] < -100 ? -131 : -84, east=west===-131 ? -120 : -42;
+    for (let i = west; i <= east; i += step) { ctx.moveTo(i, 36); ctx.lineTo(i, 58); }
+    for (let i = 36; i <= 58; i += step) { ctx.moveTo(west, i); ctx.lineTo(east, i); }
     ctx.strokeStyle = "#b7c6a339";
     ctx.lineWidth = .7 / scale;
     ctx.stroke();
@@ -210,7 +212,11 @@ export class WreckMap {
     ctx.textAlign = "center";
     for (const [label, lon, lat] of LABELS) {
       const [x, y] = this.project([lon, lat]);
-      ctx.fillText(label, x, y);
+      if (label === "PORT RENFREW") {
+        ctx.textAlign = "right";
+        ctx.fillText(label, x, y - 17);
+        ctx.textAlign = "center";
+      } else ctx.fillText(label, x, y);
     }
     const cells = new Map();
     for (const row of this.rows) {

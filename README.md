@@ -1,9 +1,9 @@
 # Shipwreck Explorer
 
-Explore Nova Scotia’s Marine Heritage Shipwrecks Database and Ontario’s Tobermory-area wreck sites through vessel names, wreck dates, recorded events, coastal locations, an interactive map and a filterable timeline.
+Explore Canadian marine history through vessel names, wreck dates, recorded events, coastal locations, an interactive map and a filterable timeline.
 
 <!-- coolcode:guide -->
-Choose Ontario · Tobermory to map 18 Parks Canada sites. Open Arabia to see its recorded loss and the original site guide, or return to the Nova Scotia archive to compare wrecks around Sable Island.
+Choose British Columbia to trace 26 general wreck areas between Bamfield and Port Renfrew. Search for Valencia, then open the Parks Canada trail map behind its marker. The regional guide also includes the Empress of Ireland near Rimouski, the Marco Polo at Cavendish and the Franklin expedition. Entries without reliable positions remain searchable. Choose Ontario · Tobermory to map 18 Parks Canada sites. Open Arabia to see its recorded loss and the original site guide, or return to the Nova Scotia archive to compare wrecks around Sable Island.
 <!-- /coolcode:guide -->
 
 - The search matches vessel names, places, events, dates and available vessel details. Use quotes for a phrase.
@@ -42,6 +42,18 @@ Choose **Ontario · Tobermory** or the Tobermory shortcut to see 18 wreck sites 
 The maintained site edition in `scripts/fathom-five.csv` pairs factual vessel details in Parks Canada’s [Fathom Five guide](https://parks.canada.ca/amnc-nmca/on/fathomfive/activ/plong-dive) and [harbour guide](https://parks.canada.ca/amnc-nmca/on/fathomfive/activ/plong-dive/activ2a) with numbered site locations in its [2024 Dive and Snorkel brochure](https://parks.canada.ca/-/media/pn-np/on/bruce/wet4/pdf/dive-guide-ffnmp.pdf). Positions are historical site references. For the Minch this edition uses the inner site. The Caroline Rose record flags a discrepancy between the brochure position and the provincial shoreline. The map uses a regional clipping of Natural Earth v5.1.2 [1:10m lakes](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_10m_lakes.geojson). The Nova Scotia input refresh runs daily and the Ontario edition is reviewed against new guides.
 
 The local Tobermory inset uses the [Ontario Hydro Network Waterbody layer](https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open01/MapServer/25) under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). It retains harbour and island boundaries at the wreck-site zoom level. To regenerate the two-scale bundled geometry, use Python with GDAL bindings and run `python3 scripts/build_huron_shoreline.py`. The daily wreck refresh uses the checked-in geometry.
+
+## Regional history and refresh
+
+The [regional guide](https://coolcode.ca/shipwrecks/regions/) links each selected record to the source and the interactive explorer. Collection sizes reflect different archives and sampling decisions. One vessel can have different reports. An event date may refer to abandonment. The five additional eastern and northern collections have no verified plotted positions in this edition. The timeline and text search still include them.
+
+For the Pacific collection, the [Parks Canada 2025 West Coast Trail map](https://parks.canada.ca/-/media/pn-np/bc/pacificrim/wet4/visit/pdf/wct_en-2025-web.pdf) supplies general shipwreck symbols. The positions can be several kilometres off, may appear inland and are unsuitable for navigation or site finding. The radius index excludes those estimates. In the nearby file, mapped counts the smaller distance index and atlasMapped counts all plotted records. The full archive count stays available in count.
+
+To expand or refresh the selection, review each linked primary record, edit scripts/regional.csv and the REGIONS labels in scripts/build.py, and update the source review dates there. Leave coordinates empty without a documented position. Check the map extent and region reset behaviour before adding a new mapped area. Keep uncertain identifications and original date precision explicit. For a new trail map edition, review scripts/pacific-markers.csv, update the guide URL and recalibrate the named landmarks in scripts/pacific.py using the [Canadian Geographical Names Database](https://geogratis.gc.ca/services/geoname/en/geonames.json?q=Pachena%20Point&province=59). The two pages have separate scale and rotation fits. The output rounds positions to hundredths of a degree. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+
+The Pacific shoreline uses the public-domain Natural Earth 1:10m land polygons. To regenerate, run `ogr2ogr -f GeoJSON west.json ne_10m_land.shp -clipsrc -131 45 -120 53 -simplify 0.0008 -lco COORDINATE_PRECISION=4`. Write the Polygon coordinates and each MultiPolygon member as a single JSON array of polygons in web/pacific-land.json. The daily build uses this checked-in outline.
+
+Run the unit tests and build above, then `python3 tests/regional_browser.py` with Playwright Chromium installed. Check dist/regions/index.html and dist/sitemap.xml, then commit the reviewed source changes to main for publication. These editorial sources use the existing build and require no credentials.
 
 <!-- schedule-reliability -->
 ## Schedule reliability

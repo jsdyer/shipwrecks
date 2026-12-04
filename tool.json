@@ -1,7 +1,7 @@
 {
   "id": "shipwrecks",
   "title": "Shipwreck Explorer",
-  "description": "Search Nova Scotia shipwreck reports and explore documented wreck sites near Tobermory, Ontario.",
+  "description": "Explore Canadian shipwreck records by vessel, place and year, with maps for Nova Scotia, Tobermory and Vancouver Island.",
   "category": "places",
   "tags": [
     "halifax",
@@ -16,7 +16,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Nova Scotia’s marine heritage register and Parks Canada’s Fathom Five guides supply two regional collections.",
+    "detail": "Nova Scotia’s marine archive, Parks Canada guides and selected heritage records cover seven provinces and Nunavut.",
     "probes": [
       {
         "url": "https://coolcode.ca/shipwrecks/data/nearby.json",
