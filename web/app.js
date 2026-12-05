@@ -83,11 +83,21 @@ const map = new WreckMap($("map"), () => {
     return;
   }
   const picker = $("selected-points");
-  const heading = element("p", `${formatCount(section.length)} records in this cluster${section.length > 24 ? " · showing first 24" : ""}`);
-  picker.replaceChildren(heading);
-  for (const row of section.slice(0, 24)) {
-    picker.append(button(`${row.name}${row.year ? ` · ${row.year}` : ""}`, () => openRecord(row), "light-button point-link"));
+  const heading = element("p");
+  const more = button("Show more vessels", () => appendRecords(true), "light-button");
+  let shownCount = 0;
+  function appendRecords(moveFocus) {
+    const controls = section.slice(shownCount, shownCount + 24).map(row =>
+      button(`${row.name}${row.year ? ` · ${row.year}` : ""}`, () => openRecord(row), "light-button point-link"));
+    shownCount += controls.length;
+    heading.textContent = `${formatCount(section.length)} records in this group · showing ${formatCount(shownCount)}`;
+    more.before(...controls);
+    more.hidden = shownCount >= section.length;
+    if (moveFocus) controls[0]?.focus();
   }
+  picker.replaceChildren(heading, more);
+  appendRecords(false);
+  picker.scrollTop = 0;
   picker.hidden = false;
 });
 
@@ -359,7 +369,7 @@ async function start() {
     meta = snapshot.meta;
     rows = snapshot.rows.map(row => ({ ...row, nameKey: plain(row.name) }));
     for(const [code,label] of Object.entries(meta.regions||{})){
-      $("region").append(new Option(label+" · selected records",code));
+      $("region").append(new Option(label,code));
     }
     const requested=new URLSearchParams(location.search).get("region");
     if(rows.some(r=>r.region===requested))$("region").value=requested;

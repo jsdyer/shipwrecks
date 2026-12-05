@@ -3,12 +3,18 @@
 Explore Canadian marine history through vessel names, wreck dates, recorded events, coastal locations, an interactive map and a filterable timeline.
 
 <!-- coolcode:guide -->
-Choose British Columbia to trace 26 general wreck areas between Bamfield and Port Renfrew. Search for Valencia, then open the Parks Canada trail map behind its marker. The regional guide also includes the Empress of Ireland near Rimouski, the Marco Polo at Cavendish and the Franklin expedition. Entries without reliable positions remain searchable. Choose Ontario · Tobermory to map 18 Parks Canada sites. Open Arabia to see its recorded loss and the original site guide, or return to the Nova Scotia archive to compare wrecks around Sable Island.
+Select a gold number to browse the vessels grouped there. Zoom in to separate nearby sites. A white dot opens a single record. Choose British Columbia to trace 26 general wreck areas between Bamfield and Port Renfrew. Search for Valencia, then open the Parks Canada trail map behind its marker. The regional guide also includes the Empress of Ireland near Rimouski, the Marco Polo at Cavendish and the Franklin expedition. Entries without reliable positions remain searchable. Choose Ontario · Tobermory to map 18 Parks Canada sites. Open Arabia to see its recorded loss and the original site guide, or return to the Nova Scotia archive to compare wrecks around Sable Island.
 <!-- /coolcode:guide -->
 
 - The search matches vessel names, places, events, dates and available vessel details. Use quotes for a phrase.
 - Choose a 25-year interval in the timeline or filter by era and event. Zoom or pan the map and select **Search this map view** to limit results to the visible positions.
 - Open a vessel record to see its available details, copy a direct explorer link, and follow the government’s own map or data row.
+
+## Reading the chart
+
+The chart faces north. Numbered circles group records within the current view. Their positions average the contributing map points. Grouping changes with zoom and screen size, and several records can share the same published position. Choose **Show more vessels** for the next 24 entries in a large group. Place labels can move slightly to avoid a marker or disappear when there is no room.
+
+The chart colours live in `web/map.js`, with matching key colours and page typography in `web/style.css`. The compass is a local SVG. Keep the white single markers distinct from numbered gold groups on both water and land. After visual changes run `tests/regional_browser.py` against the built site and review the gallery image in the main CoolCode repository.
 
 ## Data and coverage
 

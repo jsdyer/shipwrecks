@@ -10,6 +10,34 @@ const LABELS = [
   ["BAY OF FUNDY", -66.12, 44.88], ["ATLANTIC OCEAN", -62.56, 42.80]
 ];
 
+function radius(count) {
+  return count > 1 ? Math.min(18, 7 + Math.log2(count)) : 3.8;
+}
+
+// Neighbouring grid cells can have centres just a pixel apart. Merge only
+// overlapping symbols and keep each group's position weighted by record count.
+// Each pass that changes the layout reduces the number of symbols.
+function separateMarkers(points) {
+  while (true) {
+    const placed = [];
+    for (const point of points) {
+      const other = placed.find(p => Math.hypot(p.x - point.x, p.y - point.y) < p.r + point.r + 3);
+      if (!other) {
+        placed.push(point);
+        continue;
+      }
+      const n = other.rows.length + point.rows.length;
+      const weight = point.rows.length / n;
+      other.x += (point.x - other.x) * weight;
+      other.y += (point.y - other.y) * weight;
+      other.rows.push(...point.rows);
+      other.r = radius(n);
+    }
+    if (placed.length === points.length) return placed;
+    points = placed;
+  }
+}
+
 export class WreckMap {
   constructor(canvas, onMove, onPick) {
     this.canvas = canvas;
@@ -166,11 +194,56 @@ export class WreckMap {
   }
 
   hit(x, y) {
-    return this.points.find(point => Math.hypot(point.x - x, point.y - y) <= point.r + 5);
+    let closest, gap = 5;
+    for (const point of this.points) {
+      const distance = Math.hypot(point.x - x, point.y - y) - point.r;
+      if (distance <= gap) {
+        closest = point;
+        gap = distance;
+      }
+    }
+    return closest;
   }
 
   drawSoon() {
     if (this.ctx && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.draw(); });
+  }
+
+  drawLabels(ctx) {
+    // Keep place names close to their anchors without obscuring selectable clusters.
+    const occupied = [];
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, monospace';
+    ctx.fillStyle = "#f1fbff";
+    ctx.strokeStyle = "#06263b";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    for (const [label, lon, lat] of LABELS) {
+      const [x, y] = this.project([lon, lat]);
+      if (x < 0 || x > this.width || y < 0 || y > this.height) continue;
+      const half = ctx.measureText(label).width / 2 + 4;
+      for (const dy of [0, -17, 17, -32, 32]) {
+        const cy = y + dy;
+        if (x - half < 0 || x + half > this.width || cy < 10 || cy > this.height - 10) continue;
+        if (this.points.some(p => Math.abs(p.x - x) < half + p.r && Math.abs(p.y - cy) < 10 + p.r)) continue;
+        if (occupied.some(p => Math.abs(p.x - x) < half + p.half && Math.abs(p.y - cy) < 18)) continue;
+        if (dy) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, cy - Math.sign(dy) * 8);
+          ctx.strokeStyle = "#d2e7ef";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.strokeText(label, x, cy);
+        ctx.fillText(label, x, cy);
+        occupied.push({x, y:cy, half});
+        break;
+      }
+    }
+    ctx.restore();
   }
 
   draw() {
@@ -179,21 +252,21 @@ export class WreckMap {
     if (!width || !height) return;
     const [originX, originY] = this.project([0, 0]);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#17342f";
+    ctx.fillStyle = "#062945";
     ctx.fillRect(0, 0, width, height);
 
     ctx.save();
     ctx.transform(scale * LON_SCALE, 0, 0, -scale, originX, originY);
     if (this.land) {
-      ctx.fillStyle = "#3b5748";
+      ctx.fillStyle = "#1d656d";
       ctx.fill(this.land, "evenodd");
-      ctx.strokeStyle = "#79927a";
+      ctx.strokeStyle = "#93cdc2";
       ctx.lineWidth = 1 / scale;
       ctx.stroke(this.land);
       // The Atlantic land geometry includes inland water. Paint the Great Lakes inset independently.
-      ctx.fillStyle = "#17342f";
+      ctx.fillStyle = "#062945";
       ctx.fillRect(-84,43,5,4);
-      ctx.fillStyle = "#3b5748";
+      ctx.fillStyle = "#1d656d";
       ctx.fill(this.huron, "evenodd");
       ctx.stroke(this.huron);
     }
@@ -202,22 +275,11 @@ export class WreckMap {
     const west=this.centre[0] < -100 ? -131 : -84, east=west===-131 ? -120 : -42;
     for (let i = west; i <= east; i += step) { ctx.moveTo(i, 36); ctx.lineTo(i, 58); }
     for (let i = 36; i <= 58; i += step) { ctx.moveTo(west, i); ctx.lineTo(east, i); }
-    ctx.strokeStyle = "#b7c6a339";
+    ctx.strokeStyle = "#99d5df45";
     ctx.lineWidth = .7 / scale;
     ctx.stroke();
     ctx.restore();
 
-    ctx.font = '600 10px "IBM Plex Mono",monospace';
-    ctx.fillStyle = "#d4dfcd";
-    ctx.textAlign = "center";
-    for (const [label, lon, lat] of LABELS) {
-      const [x, y] = this.project([lon, lat]);
-      if (label === "PORT RENFREW") {
-        ctx.textAlign = "right";
-        ctx.fillText(label, x, y - 17);
-        ctx.textAlign = "center";
-      } else ctx.fillText(label, x, y);
-    }
     const cells = new Map();
     for (const row of this.rows) {
       if (!row.point) continue;
@@ -231,22 +293,23 @@ export class WreckMap {
       cell.rows.push(row);
     }
 
-    this.points = [...cells.values()].map(cell => {
+    this.points = separateMarkers([...cells.values()].map(cell => {
       const count = cell.rows.length;
-      return { x: cell.x / count, y: cell.y / count, r: count > 1 ? Math.min(17, 6 + Math.log2(count)) : 3.4, rows: cell.rows };
-    });
+      return { x: cell.x / count, y: cell.y / count, r: radius(count), rows: cell.rows };
+    }));
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    this.drawLabels(ctx);
     for (const { x, y, r, rows } of this.points) {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = rows.length > 1 ? "#c4ed89" : "#e4edcf";
+      ctx.fillStyle = rows.length > 1 ? "#ffce78" : "#f7fcff";
       ctx.fill();
-      ctx.strokeStyle = "#253f31";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#041928";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       if (rows.length > 1) {
-        ctx.fillStyle = "#17201c";
+        ctx.fillStyle = "#061a29";
         ctx.font = '700 10px "IBM Plex Mono",monospace';
         ctx.fillText(rows.length, x, y + .3);
       }

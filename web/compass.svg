@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -108 200 208" fill="none">
+  <defs>
+    <g id="point" stroke="#ffce78" stroke-width="1.1">
+      <path d="M0 -80 10 -10 0 0 -10 -10Z" fill="#123a51"/>
+      <path d="M0 -80 0 0 -10 -10Z" fill="#ffce78"/>
+    </g>
+    <g id="short" stroke="#8edbd9">
+      <path d="M0 -59 7 -7 0 0 -7 -7Z" fill="#123a51"/>
+      <path d="M0 -59 0 0 -7 -7Z" fill="#8edbd9"/>
+    </g>
+  </defs>
+  <g stroke="#8edbd9">
+    <circle r="82" opacity=".7"/>
+    <circle r="77" stroke-width="5" stroke-dasharray="1 2.36"/>
+    <circle r="72"/><circle r="63" opacity=".6"/>
+    <path d="M-100 0H100M0 -82V100M-85 -85 85 85M-85 85 85 -85" opacity=".5"/>
+  </g>
+  <text x="0" y="-89" font-family="Georgia,serif" font-size="20" fill="#ffce78" text-anchor="middle">N</text>
+  <use href="#short" transform="rotate(45)"/><use href="#short" transform="rotate(135)"/>
+  <use href="#short" transform="rotate(225)"/><use href="#short" transform="rotate(315)"/>
+  <use href="#point"/><use href="#point" transform="rotate(90)"/>
+  <use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/>
+  <circle r="6" fill="#123a51" stroke="#ffce78"/><circle r="2" fill="#ffce78"/>
+</svg>

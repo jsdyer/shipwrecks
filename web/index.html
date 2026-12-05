@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Search Canadian shipwreck history from Vancouver Island and Tobermory to Atlantic Canada, Quebec and Nunavut. Explore historical maps and original records.">
-  <meta name="theme-color" content="#17201c">
+  <meta name="theme-color" content="#071c2a">
   <title>Canadian Shipwreck Map and Historical Records · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -25,8 +25,10 @@
       <div>
         <p class="kicker">CANADIAN MARITIME HISTORY</p>
         <h1>Shipwreck Explorer</h1>
-        <p class="intro">Map Nova Scotia, Tobermory and the West Coast Trail. Search selected wreck histories in Quebec, New Brunswick, Prince Edward Island, Newfoundland and Labrador, and Nunavut. <a href="./regions/">Browse the regional stories and sources</a>.</p>
+        <p class="intro">Explore Nova Scotia, Tobermory and the West Coast Trail on the map. Open a vessel to follow its history back to the original record.</p>
+        <p><a class="stories" href="./regions/">Browse regional stories and sources →</a></p>
       </div>
+      <img class="compass" src="./compass.svg" width="200" height="208" alt="">
       <aside class="hero-card" aria-labelledby="jump-title">
         <h2 id="jump-title">Start with a place or vessel</h2>
         <div class="seeds">
@@ -47,9 +49,9 @@
   <section class="wrap workspace" id="explore" aria-label="Explore shipwrecks">
     <form class="filters" id="filters" role="search">
       <label class="query">Search the archive
-        <input id="query" name="query" type="search" placeholder="Vessel, coastal place, event, or year" autocomplete="off" maxlength="180">
+        <input id="query" name="query" type="search" placeholder="Vessel, place, event or year" autocomplete="off" maxlength="180">
       </label>
-      <label>Collection<select id="region"><option value="">All collections</option><option value="NS">Nova Scotia archive</option><option value="ON">Ontario · Tobermory</option></select></label>
+      <label class="collection">Collection<select id="region"><option value="">All collections</option><option value="NS">Nova Scotia archive</option><option value="ON">Ontario · Tobermory</option></select></label>
       <label>Event<select id="event" name="event"><option value="">All events</option></select></label>
       <label>Era<select id="era" name="era"><option value="">All years</option><option value="before">Before 1800</option><option value="1800s">1800–1849</option><option value="1850s">1850–1899</option><option value="1900s">1900–1949</option><option value="1950s">1950 and later</option><option value="undated">Undated</option></select></label>
       <label>Sort<select id="sort"><option value="relevance">Relevance</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Vessel A–Z</option></select></label>
@@ -69,11 +71,16 @@
             </div>
           </div>
           <canvas id="map" aria-label="Interactive map of approximate shipwreck areas. Drag or use the arrow keys to pan." tabindex="0">Use the search results to explore shipwreck records.</canvas>
+          <div class="chart-key" aria-label="Map key">
+            <span><i class="dot" aria-hidden="true"></i>One record</span>
+            <span><i class="cluster" aria-hidden="true">5</i>Records grouped here</span>
+            <span class="north">↑ North</span>
+          </div>
           <div class="map-footer">
             <span id="map-count">Loading map…</span>
             <label><input id="map-filter" type="checkbox"> Search this map view</label>
           </div>
-          <p class="map-note">Choose a dot or cluster to see records. Locations are approximate and intended for historical research.</p>
+          <p class="map-note">Select a marker to read the records. Groups change as you zoom. Positions are approximate and unsuitable for navigation.</p>
           <div id="selected-points" hidden></div>
         </section>
 

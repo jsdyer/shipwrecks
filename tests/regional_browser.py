@@ -22,9 +22,43 @@ def run():
                 page = browser.new_page(viewport={'width': 1240, 'height': 900})
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
-                page.route('https://tile.openstreetmap.org/**', lambda route: route.abort())
+                page.route('**/assets/tool-metrics.js', lambda route: route.fulfill(body='', content_type='text/javascript'))
                 page.goto(f'http://127.0.0.1:{server.server_port}/')
                 page.locator('.wreck-row').first.wait_for()
+                # Recreate the visible chart at its exact size. Every source record
+                # in view belongs to one selectable marker, including dense areas.
+                group = page.evaluate("""async () => {
+                    const {WreckMap} = await import('./map.js');
+                    const rect = document.querySelector('#map').getBoundingClientRect();
+                    const canvas = document.createElement('canvas');
+                    Object.assign(canvas.style, {position:'fixed',left:'-3000px',
+                        width:rect.width+'px',height:rect.height+'px'});
+                    document.body.append(canvas);
+                    const chart = new WreckMap(canvas, () => {}, () => {});
+                    const {rows} = await (await fetch('./data/wrecks.json')).json();
+                    chart.setRows(rows);
+                    chart.draw();
+                    const expected = rows.filter(r => chart.visible(r.point));
+                    const actual = chart.points.flatMap(p => p.rows);
+                    if (actual.length !== expected.length || new Set(actual).size !== expected.length)
+                        throw Error('Grouped map lost or duplicated a record');
+                    for (const p of chart.points) {
+                        if (chart.hit(p.x,p.y) !== p || chart.points.some(q =>
+                            p !== q && Math.hypot(p.x-q.x,p.y-q.y) < p.r+q.r))
+                            throw Error('Overlapping or unreachable marker');
+                    }
+                    const largest = chart.points.sort((a,b) => b.rows.length-a.rows.length)[0];
+                    chart.observer.disconnect();
+                    canvas.remove();
+                    return {x:largest.x,y:largest.y};
+                }""")
+                page.locator('#map').click(position=group)
+                assert page.locator('.point-link').count() == 24
+                page.get_by_role('button', name='Show more vessels').click()
+                assert page.locator('.point-link').count() == 48
+                page.locator('.point-link').nth(24).click()
+                page.locator('#record[open]').wait_for()
+                page.get_by_role('button',name='Close',exact=True).click()
                 page.get_by_role('button', name='Tobermory wrecks').click()
                 assert page.locator('#region').input_value() == 'ON'
                 assert page.locator('#status').inner_text() == '18 records'
@@ -55,7 +89,10 @@ def run():
                 assert page.locator('.map-panel').is_hidden()
                 page.get_by_role('button',name='RMS Empress of Ireland').click()
                 assert 'historicplaces.ca' in page.locator('#record-body a').first.get_attribute('href')
+                page.set_viewport_size({'width':320,'height':700})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.goto(f'http://127.0.0.1:{server.server_port}/regions/')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.get_by_role('link',name='Marco Polo',exact=True).click()
                 page.locator('#record[open]').wait_for()
                 assert page.locator('#region').input_value() == 'PE'
