@@ -256,7 +256,8 @@ def region_guide(out, records):
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canadian shipwreck stories by province and territory · CoolCode</title>
 <meta name="description" content="Trace shipwrecks from Vancouver Island to Red Bay and the Arctic. Browse dates, coastal communities and original heritage records.">
-<link rel="canonical" href="https://coolcode.ca/shipwrecks/regions/"><link rel="stylesheet" href="../style.css"></head>
+<link rel="canonical" href="https://coolcode.ca/shipwrecks/regions/"><link rel="stylesheet" href="../style.css">
+<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script></head>
 <body><main class="wrap regional-guide">
 <nav><a href="/">CoolCode</a> / <a href="../">Shipwreck Explorer</a></nav>
 <h1 style="font-size:clamp(2rem,6vw,3rem)">Canadian shipwreck stories</h1>
