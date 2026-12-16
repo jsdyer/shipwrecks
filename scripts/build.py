@@ -2,7 +2,7 @@
 """Build a static explorer from Nova Scotia's official CSV and map layer."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 from datetime import date, datetime, timezone
 import hashlib
@@ -129,15 +129,22 @@ def point_of(feature):
     return None
 
 
-def import_records(raw, by_key):
-    rows = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+def import_records(raw, by_key, metadata):
+    rows = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     if not rows.fieldnames or not set(CORE_FIELDS).issubset(rows.fieldnames):
         raise ValueError("Shipwreck CSV schema changed or its download is invalid.")
+    columns = metadata.get("columns", [])
+    if (len(set(rows.fieldnames)) != len(rows.fieldnames)
+            or sorted(rows.fieldnames) != sorted(col["name"] for col in columns)):
+        raise ValueError("Shipwreck CSV headers differ from the source metadata.")
+    nonempty = Counter()
     records = []
     ids = defaultdict(int)
     for row in rows:
-        if None in row or any(row.get(field) is None for field in CORE_FIELDS):
+        if None in row or None in row.values():
             raise ValueError(f"Incomplete shipwreck record at CSV line {rows.line_num}.")
+        # Count the raw CSV fields before adding any details from the separate GIS layer.
+        nonempty.update(k for k, v in row.items() if v)
         raw_name, raw_date, event, place = [clean(row[field]) for field in CORE_FIELDS]
         if not raw_name:
             raise ValueError(f"Missing vessel name at CSV line {rows.line_num}.")
@@ -164,6 +171,13 @@ def import_records(raw, by_key):
         })
     if len(records) < 1000:
         raise ValueError(f"Shipwreck export appears incomplete: {len(records)} records.")
+    for column in columns:
+        name = column["name"]
+        stats = column.get("cachedContents", {})
+        if str(stats.get("count")) != str(len(records)):
+            raise ValueError(f"Shipwreck CSV row count differs from the source metadata for {name}.")
+        if str(stats.get("non_null")) != str(nonempty[name]):
+            raise ValueError(f"Shipwreck CSV nonempty field count differs for {name}.")
     return records
 
 
@@ -276,11 +290,17 @@ def timestamp(value):
 def build(out, inputs):
     if out == ROOT or out in ROOT.parents or out == ROOT / "web" or ROOT / "web" in out.parents:
         raise ValueError("Choose a dedicated build output directory.")
-    raw = fetch(CSV_URL, "wrecks.csv", inputs)
     metadata = fetch_json(META_URL, "source.json", inputs)
     if metadata.get("id") != "rq3a-h5hk" or metadata.get("licenseId") != "OGL_NOVA_SCOTIA":
         raise ValueError("Shipwreck dataset ID or licence differs from the expected source.")
-    rows = import_records(raw, load_map(inputs))
+    raw = fetch(CSV_URL, "wrecks.csv", inputs)
+    if inputs is None:
+        after = fetch_json(META_URL, "source.json", inputs)
+        if not metadata.get("rowsUpdatedAt") or any(
+            after.get(field) != metadata.get(field) for field in ("id", "licenseId", "rowsUpdatedAt")
+        ):
+            raise ValueError("Shipwreck source edition changed during CSV collection.")
+    rows = import_records(raw, load_map(inputs), metadata)
     mapped = sum(row["point"] is not None for row in rows)
     if mapped < len(rows) // 2:
         raise ValueError(f"Only {mapped} rows join to in-range map coordinates; source compatibility changed.")
