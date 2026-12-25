@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "source": "https://data.novascotia.ca/Arts-Culture-and-History/Marine-Heritage-Shipwrecks-Database/rq3a-h5hk",
+    "mapItem": "https://www.arcgis.com/home/item.html?id=b98081aed2db421eb35cc962068feb3a",
+    "licence": "https://support.novascotia.ca/services/open-data-portal-licence",
+    "sourceUpdated": "2024-07-05T13:51:58+00:00",
+    "csvSha256": "82289468d7ec4231411349ab0732f2789067659ec3e111a43ba66d37217ae169"
+  },
+  "rows": [
+    {
+      "id": "0f6856075bd51345",
+      "name": "Parisian",
+      "region": "NS",
+      "date": "1898-12-16",
+      "event": "Stranded",
+      "place": "White Head Light, 300 yds. from",
+      "mapId": 3723,
+      "details": {
+        "Hull": "Wood",
+        "Vessel Type": "Schooner",
+        "Type of event": "Total loss"
+      }
+    },
+    {
+      "id": "9ded624066c34ee2",
+      "name": "Parisian",
+      "region": "NS",
+      "date": "1905-03-25",
+      "event": "Collision",
+      "place": "Halifax Harbour",
+      "mapId": 3724,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steamer",
+        "Type of event": "Loss",
+        "Official Number": "84294"
+      }
+    },
+    {
+      "id": "92c5a4d41bb10070",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1906-07-04",
+      "event": "Damaged",
+      "place": "Liverpool, off",
+      "mapId": 34,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Partial Loss",
+        "Official Number": "106075"
+      }
+    },
+    {
+      "id": "f121ebea15541a86",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1908-03-26",
+      "event": "Collision",
+      "place": "Boston Harbour",
+      "mapId": 35,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Incident"
+      }
+    },
+    {
+      "id": "7aae20e02004a21c",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1908-05-19",
+      "event": "Stranded",
+      "place": "McMillans Point, Strait of Canso",
+      "mapId": 36,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Incident"
+      }
+    },
+    {
+      "id": "dd6a73b913ac25d3",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1909-02-23",
+      "event": "Stranded",
+      "place": "Key West",
+      "mapId": 37,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Incident"
+      }
+    },
+    {
+      "id": "a852333159513643",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1909-12-29",
+      "event": "Stranded",
+      "place": "Georges Island, Halifax Harbour",
+      "mapId": 38,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam Schooner",
+        "Type of event": "Incident",
+        "Official Number": "106075"
+      }
+    },
+    {
+      "id": "8ae068132e0af46f",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1910-03-10",
+      "event": "Collision",
+      "place": "Boston Harbour",
+      "mapId": 39,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam Schooner",
+        "Type of event": "Incident",
+        "Official Number": "106075"
+      }
+    },
+    {
+      "id": "7bcbccebf59eafd2",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1912-05-16",
+      "event": "Collision",
+      "place": "Little Hope Island, near",
+      "mapId": 40,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Incident"
+      }
+    },
+    {
+      "id": "d98a79481bfb1d5d",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1914-04-01",
+      "event": "Damaged",
+      "place": "Halifax",
+      "mapId": 41,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Incident"
+      }
+    },
+    {
+      "id": "013d669687ff3a1a",
+      "name": "A. W. Perry",
+      "region": "NS",
+      "date": "1915-06-08",
+      "event": "Stranded",
+      "place": "Chebucto Head",
+      "mapId": 42,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Steam, Fore, and Aft",
+        "Type of event": "Total Loss"
+      }
+    },
+    {
+      "id": "7a158e6f161bbec9",
+      "name": "Erg",
+      "region": "NS",
+      "date": "1917-12-06",
+      "event": "Sinking",
+      "place": "Halifax Harbour",
+      "mapId": 1474,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Motor, Harbour Tug",
+        "Type of event": "Partial Loss",
+        "Official Number": "134463"
+      }
+    },
+    {
+      "id": "02fb3a8593f7189f",
+      "name": "Erg",
+      "region": "NS",
+      "date": "1943-07-06",
+      "event": "Collision",
+      "place": "Bedford Basin, Halifax Harbour",
+      "mapId": 1475,
+      "details": {
+        "Hull": "Steel",
+        "Vessel Type": "Motor, Harbour Tug",
+        "Type of event": "Loss",
+        "Official Number": "134462"
+      }
+    },
+    {
+      "id": "9c1adc736342fb4b",
+      "name": "Erg",
+      "region": "NS",
+      "date": "1943-08-24",
+      "event": "Sinking",
+      "place": "Halifax Harbour: Bedford Basin",
+      "mapId": 1476,
+      "details": {}
+    }
+  ]
+}

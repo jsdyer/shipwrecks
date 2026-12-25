@@ -1,0 +1,87 @@
+#log-open { color:var(--brass); font:600 1.16rem/1.36 var(--serif); display:inline-block; padding:.54rem 0 .2rem; }
+#logbook { --rail:#0a273a; --paper:#fff2d6; background:var(--rail); margin-top:1.35rem; border:1px solid #66899a; border-radius:.55rem; overflow:hidden; scroll-margin-top:1rem; line-height:1.42; }
+#logbook h2, #logbook h3 { font-family:var(--serif); letter-spacing:-.023em; text-wrap:balance; }
+#logbook h2 { color:var(--paper); font-size:clamp(1.8rem,3.15vw,2.48rem); line-height:1.06; font-weight:500; margin:.5rem 0; }
+#logbook h3 { font-size:clamp(1.3rem,2.25vw,1.75rem); line-height:1.16; margin:.27rem 0 .45rem; }
+#logbook :where(button,select) { min-height:44px; padding:.48rem .75rem; border-radius:.3rem; font:690 .92rem/1.28 system-ui,sans-serif; background:#13384d; border:1px solid #7293a3; }
+#logbook button:hover:not(:disabled) { border-color:#ffe3a1; text-decoration:underline; }
+#logbook button[aria-pressed=true], #logbook #log-next { background:var(--brass); border-color:var(--brass); color:var(--rail); }
+.log-head { padding:1.4rem; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(20rem,1fr); gap:1.8rem; align-items:center; background:#133b50; border-bottom:1px solid #567a8b; }
+.log-choice { min-width:0; }
+#log-count { display:block; font-size:.85rem; margin:.75rem 0 .18rem; font-weight:690; }
+#log-select { display:block; width:100%; text-overflow:ellipsis; background:#061e30; }
+#log-examples { display:flex; gap:.45rem; }
+#log-examples button { flex:auto; font-size:.88rem; }
+#log-finding { max-width:59ch; color:#ddf2f7; }
+#log-info { color:var(--brass); padding:.6rem 1.4rem; }
+.log-body { display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); }
+.log-route { padding:1.25rem 1.3rem .9rem; }
+#log-list { display:grid; gap:.5rem; margin-top:.7rem; max-height:21.2rem; overflow:auto; padding:.3rem; margin-left:-.3rem; }
+#log-list button { display:grid; grid-template-columns:1.55rem 1.24fr 1fr; gap:.65rem; align-items:center; text-align:left; min-height:3.18rem; overflow-wrap:anywhere; }
+#log-list button span:first-child { display:grid; place-items:center; border:1px solid currentColor; border-radius:50%; width:1.54rem; height:1.54rem; font:.83rem var(--mono); }
+#log-list button span:last-child { font-weight:500; text-align:right; }
+.log-page { display:flex; flex-direction:column; background:var(--paper); color:#11283a; }
+#log-art { display:block; width:100%; aspect-ratio:600/220; background:url('./harbour.svg') center/cover; }
+#log-art svg { width:100%; display:block; }
+#log-art use { display:none; }
+#log-art[data-scene=up] .log-tug { display:block; transform:translate(295px,108px); }
+#log-art[data-scene=lift] .log-tug { display:block; transform:translate(317px,141px) rotate(-5deg); }
+#log-art[data-scene=down] .log-tug { display:block; transform:translate(303px,198px) rotate(4deg); opacity:.88; }
+#log-art[data-scene=lift] .log-crane, #log-art[data-scene=liner] .log-liner, #log-art[data-scene=sail] .log-sail { display:block; }
+.log-caption { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:1rem 1.3rem .7rem; }
+#log-when { color:#8b391c; font:700 .85rem var(--mono); letter-spacing:.035em; text-transform:uppercase; }
+#log-note { font-size:.95rem; }
+.log-links { display:flex; flex-wrap:wrap; align-items:center; gap:.22rem 1.1rem; margin-top:.6rem; }
+#logbook .log-links :is(a,button) { display:inline-flex; align-items:center; min-height:40px; font:700 .9rem/1.25 system-ui,sans-serif; padding:.25rem 0; border:0; background:transparent; color:#164057; text-decoration:underline; text-underline-offset:.18em; }
+.log-links :focus-visible { outline-color:#af4d1d; }
+.log-control { padding:.66rem 0 .18rem; display:flex; gap:.6rem; align-items:center; }
+#log-counter { font:700 1rem var(--mono); }
+#logbook #log-next { margin-left:auto; min-width:5.75rem; }
+#log-prev { min-width:2.8rem; }
+#log-sources { border-top:1px solid #527585; }
+#log-sources summary { cursor:pointer; font-size:.95rem; font-weight:670; padding:.86rem 1.35rem; }
+#logbook summary:focus-visible { outline-offset:-4px; }
+.log-source-body { padding:.2rem 1.35rem 1.2rem; color:#d7e9ed; font-size:.92rem; }
+.log-source-body p { max-width:84ch; margin-top:.65rem; }
+#log-evidence { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.55rem; }
+#log-evidence button { text-align:left; color:var(--ink); overflow-wrap:anywhere; }
+#log-evidence span { display:block; font-size:.9rem; font-weight:450; margin:.25rem 0; }
+#log-evidence span:first-child { color:var(--brass); font-weight:750; }
+#log-evidence span:last-child { color:var(--aqua); text-decoration:underline; }
+@media (max-width:960px) {
+  .log-route,.log-head,.log-caption { padding:1rem; }
+  #log-list button { padding:.45rem; gap:.48rem; font-size:.86rem; }
+  .log-head { gap:1.2rem; }
+  #logbook .log-control button { padding:.44rem; }
+  #logbook #log-next { min-width:0; }
+  .log-control { gap:.4rem; }
+  #log-counter { font-size:.85rem; }
+}
+@media (max-width:780px) {
+  .log-head,.log-body { grid-template-columns:minmax(0,1fr); gap:0; }
+  .log-head { padding-bottom:.8rem; }
+  #log-examples { margin-top:.75rem; }
+  #log-select { font-size:1rem; }
+  #log-count { margin-top:.52rem; }
+  .log-route { padding:.68rem .9rem .45rem; }
+  #log-list { display:flex; gap:.32rem; margin-top:.2rem; scroll-snap-type:x proximity; }
+  #log-list button { flex:auto; display:block; padding:.3rem; min-height:44px; min-width:2.7rem; scroll-snap-align:center; }
+  #log-list button span:not(:first-child) { display:none; }
+  #log-list button span:first-child { border:0; font:700 .95rem var(--mono); width:auto; }
+  .log-caption { font-size:.94rem; }
+  .log-control { gap:.48rem; padding:.42rem 0 .3rem; }
+  #logbook #log-next { min-width:0; }
+  #log-counter { font-size:.86rem; }
+  #log-sources summary,.log-source-body { padding:.85rem; }
+}
+@media (max-width:400px) {
+  .log-caption,.log-head { padding:.83rem; }
+  #logbook h2 { font-size:1.65rem; }
+  #log-finding { font-size:.93rem; }
+  #log-examples button { padding:.35rem .26rem; font-size:.78rem; }
+  #logbook .log-control button { padding:.45rem .38rem; }
+  #log-prev { min-width:2.45rem; }
+  .log-control { gap:.35rem; }
+  #logbook .log-links :is(a,button) { font-size:.79rem; }
+  .log-links { gap:.1rem .8rem; }
+}

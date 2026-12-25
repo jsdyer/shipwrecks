@@ -254,7 +254,9 @@ function resetFilters() {
 }
 
 function rawRecordURL(row) {
-  const where = `vessel_name = '${row.sourceName.replaceAll("'", "''")}'`;
+  let where = `vessel_name = '${row.sourceName.replaceAll("'", "''")}'`;
+  // A source name can repeat within the same year (both 1943 Erg reports).
+  if (/^\d{4}-\d{2}-\d{2}$/.test(row.date)) where += ` AND date_of_wreck = '${row.date}T00:00:00.000'`;
   return `${apiSource}?${new URLSearchParams({ "$where": where })}`;
 }
 
@@ -273,6 +275,8 @@ function openRecord(row, writeHash = true) {
       // Retain filters for normal selected results. Clear them only if a linked record is not in the search.
       if (!shown.some(record => record.id === row.id)) {
         $("filters").reset();
+        showRegion(row.region);
+        $("region").value = row.region;
         $("map-filter").checked = false;
         period = null;
         update(true);
@@ -304,6 +308,8 @@ function openRecord(row, writeHash = true) {
   share.setAttribute("role", "status");
   list.append(button("Copy record link", async () => {
     const url = new URL(window.location.href);
+    url.searchParams.delete("log");
+    url.searchParams.delete("entry");
     url.searchParams.set("region",row.region);
     url.hash = `wreck=${row.id}`;
     try {
@@ -395,6 +401,9 @@ async function start() {
     ].join(" ");
     update(true);
     openFromHash();
+    import('./logbook.mjs')
+      .then(({mountLog}) => mountLog(rows, meta, row => openRecord(row,false)))
+      .catch(error => console.error('Repeated names unavailable',error));
   } catch (error) {
     console.error(error);
     $("status").textContent = "The archive could not load.";

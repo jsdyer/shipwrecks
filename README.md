@@ -3,12 +3,28 @@
 Explore Canadian marine history through vessel names, wreck dates, recorded events, coastal locations, an interactive map and a filterable timeline.
 
 <!-- coolcode:guide -->
-Select a gold number to browse the vessels grouped there. Zoom in to separate nearby sites. A white dot opens a single record. Choose British Columbia to trace 26 general wreck areas between Bamfield and Port Renfrew. Search for Valencia, then open the Parks Canada trail map behind its marker. The regional guide also includes the Empress of Ireland near Rimouski, the Marco Polo at Cavendish and the Franklin expedition. Entries without reliable positions remain searchable. Choose Ontario · Tobermory to map 18 Parks Canada sites. Open Arabia to see its recorded loss and the original site guide, or return to the Nova Scotia archive to compare wrecks around Sable Island.
+How could one Halifax tug sink three times? Follow Sambro through the Halifax Explosion, its return as Erg and two sinkings 49 days apart in 1943. Switch to Parisian to see two different vessels with the same name. Open a report for the original data, or pick a numbered map marker to explore nearby records.
 <!-- /coolcode:guide -->
 
 - The search matches vessel names, places, events, dates and available vessel details. Use quotes for a phrase.
 - Choose a 25-year interval in the timeline or filter by era and event. Zoom or pan the map and select **Search this map view** to limit results to the visible positions.
 - Open a vessel record to see its available details, copy a direct explorer link, and follow the government’s own map or data row.
+
+## Following repeated names
+
+[Start the Halifax tug timeline](https://coolcode.ca/shipwrecks/?log=erg&entry=1#logbook), or [open the third sinking](https://coolcode.ca/shipwrecks/?log=erg&entry=5#logbook). The [Nova Scotia Museum’s account](https://news.novascotia.ca/en/2003/11/13/new-shipwreck-display-opens-maritime-museum) connects the steam tug Sambro with the later diesel workboat Erg and describes both recoveries. The three Nova Scotia database reports all use the name Erg, even for 1917. The map layer gives different official numbers for the first two entries, 134463 and 134462. The report for August 24 has no number. We retain each value. The account and the [memorial listing](https://www.veterans.gc.ca/en/remembrance/memorials/canada/erg-plaque) connect the vessel’s two names.
+
+The museum puts the July 1943 sinking on the day of the collision. A [Nova Scotia Archives photo caption](https://archives.novascotia.ca/shipwrecks/archives/?ID=40) gives the following day. The timeline’s interval subtracts the July 6 collision date in the provincial register from its August 24 sinking date, giving 49 calendar days. The scene is a symbolic illustration. No additional site positions are supplied.
+
+- **Parisian** compares the wooden schooner recorded in 1898 with the steel steamer recorded in 1905.
+- **A. W. Perry** has nine incident reports from 1906 to 1915. Review the event type in each row. Only the final record lists a total loss.
+- **Explore all repeated names** searches the Nova Scotia collection alone. It groups cleaned names after case folding and removes the “Unknown” group. The July 5, 2024 data edition yields 591 repeated names across 1,604 of the 4,939 Nova Scotia reports. These counts measure records. Name matches alone cannot establish vessel identity. A January 1 value may be approximate. Share links carry the spelling and step number. Individual record links retain their own stable IDs.
+
+Open **Compare the records and check sources** for the exact reports, map row numbers and references. Vessel details can come from the province’s separate map layer. Source JSON links use the original vessel name and the event date when available, so the two identically named 1943 entries open separately. The 14 reviewed examples are preserved as a small regression sample in `tests/fixtures/logbook.json` with the CSV edition, checksum and map row IDs. Contains information licensed under the [Open Government Licence – Nova Scotia](https://support.novascotia.ca/services/open-data-portal-licence).
+
+## Expand or customize
+
+New repeated names enter the list during the regular refresh. To add a documented feature, check the source name, dates, event, location and map fields against the CSV and source map. Enter the chronological list of record IDs in `features` in `web/logbook-model.mjs`, along with the lower-case name, label, question and source-based introduction. Include a field check for any explanation that relies on the extra map fields. Provide corroborating sources for claims that two entries refer to one vessel. If the reviewed IDs or required fields change, the ordinary chronological entries replace that feature pending review. Preserve previous evidence and supply a new fixture for a new edition. Update the example checks, run the commands below and review `python3 tests/regional_browser.py` at both widths before pushing to main.
 
 ## Reading the chart
 
@@ -29,6 +45,7 @@ Contains information licensed under the [Open Government Licence – Nova Scotia
 The build uses Python 3’s standard library. GitHub Pages serves the generated files, and search, map and timeline interactions run in the browser.
 
 ```sh
+node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
 python3 -m http.server 8080 --directory dist

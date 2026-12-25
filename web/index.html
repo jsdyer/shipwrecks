@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#071c2a">
   <title>Canadian Shipwreck Map and Historical Records · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./logbook.css">
   <script type="module" src="./app.js"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/shipwrecks/">
@@ -26,6 +28,7 @@
         <p class="kicker">CANADIAN MARITIME HISTORY</p>
         <h1>Shipwreck Explorer</h1>
         <p class="intro">Explore Nova Scotia, Tobermory and the West Coast Trail on the map. Open a vessel to follow its history back to the original record.</p>
+        <p><a href="#logbook" id="log-open" hidden>How could one tug sink three times? ↓</a></p>
         <p><a class="stories" href="./regions/">Browse regional stories and sources →</a></p>
       </div>
       <img class="compass" src="./compass.svg" width="200" height="208" alt="">
@@ -44,6 +47,70 @@
         <a class="nearby-entry" href="../forgottenplaces/#nearby">Find nearby wrecks and historic places ↗</a>
       </aside>
     </div>
+  </section>
+
+  <section class="wrap" id="logbook" hidden aria-labelledby="log-title">
+    <div class="log-head">
+      <div>
+        <p class="kicker">Nova Scotia · Repeated names</p>
+        <h2 id="log-title" tabindex="-1"></h2>
+        <p id="log-finding"></p>
+      </div>
+      <div class="log-choice">
+        <div id="log-examples"></div>
+        <label for="log-select" id="log-count">Choose a name</label>
+        <select id="log-select"></select>
+      </div>
+    </div>
+    <p id="log-info" hidden role="status">That entry is unavailable in this edition. Showing the first entry for the selected name.</p>
+    <div class="log-body">
+      <div class="log-route">
+        <p class="kicker" id="log-name"></p>
+        <div id="log-list" role="group" aria-label="Choose a date"></div>
+        <div class="log-control">
+          <button id="log-first" type="button">Start</button>
+          <button id="log-prev" aria-label="Previous step" type="button">←</button>
+          <span id="log-counter"></span>
+          <button id="log-next" type="button">Next →</button>
+        </div>
+      </div>
+      <div class="log-page">
+        <div id="log-art" aria-hidden="true">
+          <svg viewBox="0 0 600 220" focusable="false">
+            <use class="log-tug" href="./vessels.svg#tug"/>
+            <use class="log-crane" href="./vessels.svg#crane"/>
+            <use class="log-liner" href="./vessels.svg#liner"/>
+            <use class="log-sail" href="./vessels.svg#sail"/>
+          </svg>
+        </div>
+        <div class="log-caption">
+          <div aria-live="polite" aria-atomic="true">
+            <p id="log-when"></p>
+            <h3 id="log-heading"></h3>
+            <p id="log-text"></p>
+            <p id="log-note" hidden></p>
+          </div>
+          <div class="log-links">
+            <button id="log-record" type="button">Open record</button>
+            <a href="https://news.novascotia.ca/en/2003/11/13/new-shipwreck-display-opens-maritime-museum" id="log-museum">Museum account</a>
+            <a id="log-link">Link to this step</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <details id="log-sources">
+      <summary id="log-summary">Compare the records and check sources</summary>
+      <div class="log-source-body">
+        <div id="log-evidence"></div>
+        <div id="log-erg-notes">
+          <p>The Nova Scotia Museum <a href="https://news.novascotia.ca/en/2003/11/13/new-shipwreck-display-opens-maritime-museum">traces both names and all three sinkings</a>. The two recoveries come from that account. The register has three event entries, all under Erg.</p>
+          <p id="log-caution"></p>
+          <p><a href="https://archives.novascotia.ca/shipwrecks/archives/?ID=40">See the raised tug in a Nova Scotia Archives photo</a>. The caption places the sinking a day after the July 6 collision. The museum places both on July 6. The interval above uses the dates in the register.</p>
+        </div>
+        <p>These are reports in Nova Scotia’s <a id="log-source">Marine Heritage Shipwrecks Database</a> and its <a id="log-map">map layer</a>. Dates and event labels follow the publisher. Some dates may be approximate. The archive includes damage and recoveries as well as losses.</p>
+        <p>We group matching names after removing the archive’s trailing year and ignoring case. We omit “Unknown”. Each row stays separate, even when two rows share an official number. Illustrations are symbolic. <span id="log-edition"></span></p>
+      </div>
+    </details>
   </section>
 
   <section class="wrap workspace" id="explore" aria-label="Explore shipwrecks">
